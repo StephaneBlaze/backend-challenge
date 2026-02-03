@@ -1,0 +1,15 @@
+{
+  "name": "coffreo/api-weather",
+  "type": "project",
+  "require": { "php": ">=8.1" },
+  "autoload": {
+    "psr-4": {
+      "ApiWeather\\": "src/"
+    }
+  },
+  "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    }
+}

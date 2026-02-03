@@ -1,0 +1,97 @@
+
+services:
+  # RabbitMQ Setup - Runs ONCE to configure queues BEFORE workers start
+  rabbitmq:
+    container_name: rabbitmq
+    image: rabbitmq:management-alpine
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+  input-worker:
+    build:
+      context: .
+      dockerfile: modules/input-worker/Dockerfile
+    container_name: input_worker
+    depends_on:
+      - rabbitmq
+    env_file:
+      - path: .env.dev
+        required: true
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    restart: always
+  # Weather Worker - appel de l'api Météo pour enrichir les données weather
+  weather-worker:
+    build:
+      context: .
+      dockerfile: modules/weather-worker/Dockerfile
+    container_name: weather_worker
+    depends_on:
+      - rabbitmq
+    env_file:
+      - path: .env.dev
+        required: true
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    restart: always
+  # Output Worker - Affiche le résultat de sortie enrichie avec toutes les données
+  output-worker:
+    build:
+      context: .
+      dockerfile: modules/output-worker/Dockerfile
+    container_name: output_worker
+    depends_on:
+      - rabbitmq
+    env_file:
+      - path: .env.dev
+        required: true
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    restart: always
+  capital-worker:
+    build:
+      context: .
+      dockerfile: modules/capital-worker/Dockerfile
+    container_name: capital_worker
+    depends_on:
+      - rabbitmq
+    env_file:
+      - path: .env.dev
+        required: true
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    restart: always
+  
+    
+  country-worker:
+    build:
+      context: .
+      dockerfile: modules/country-worker/Dockerfile
+    container_name: country_worker
+    depends_on:
+      - rabbitmq
+    env_file:
+      - path: .env.dev
+        required: true
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    restart: always
+  # API météo : renvoie des données aléatoires relatif à la météo d'une ville
+  api-weather:
+    build:
+      context: .
+      dockerfile: modules/api-weather/Dockerfile
+    container_name: api-weather
+    ports:
+      - '8080:8080'
+    restart: always
+  dozzle:
+    container_name: dozzle
+    image: amir20/dozzle:latest
+    ports:
+      - 9999:8080
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+  # RabbitMQ Initialization - Configure queues and DLX
+  
+  
